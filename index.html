@@ -56,6 +56,7 @@ select{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px sol
 <noscript><p style="text-align:center;padding:24px">Для работы Petsy нужен включённый JavaScript.</p></noscript>
 <script src="supabase.min.js"></script>
 <script>
+if(typeof supabase==='undefined'){document.getElementById('app').innerHTML='<div style="padding:60px 16px;text-align:center"><p>Не удалось загрузить приложение.</p><p style="color:#8a7a6c;font-size:13px">Обновите страницу (Cmd+Shift+R). Если вы владелец сайта: проверьте, что файл supabase.min.js лежит рядом с index.html на хостинге.</p><button onclick="location.reload()" style="padding:10px 16px;border-radius:12px;border:0;background:#ff7a45;color:#fff;font-weight:600">Повторить</button></div>';throw new Error('supabase library missing')}
 const sb=supabase.createClient('https://hkrqircokynwhbseapxi.supabase.co','sb_publishable_jtKGfMID3eT5AdPmyAX8Ww_eR_YHuk1');
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const PET=['🐶','🐱','🐰','🐹','🐦','🐠','🐢','🦜','🐴','🐍'],PPL=['🙂','😎','👩','🧔','🧑‍🌾'];
@@ -142,7 +143,7 @@ function sheetH(){
  return ''}
 
 function render(){renderMain();limits();a11y()}
-function renderMain(){const a=$('#app');
+function renderMain(){RENDERED=true;const a=$('#app');
  if(RECOV)return a.innerHTML=recovH();
  if(V==='rules'&&!U)return a.innerHTML=rulesH();
  if(!U)return a.innerHTML=`<div class="box" style="padding-top:60px"><div class="logo" style="text-align:center;font-size:36px">🐾 Petsy</div><p class="mut" style="text-align:center">Соцсеть для тех, кто любит питомцев</p><input id="em" type="email" placeholder="Почта" autocomplete="email" style="margin-bottom:8px"><input id="pw" type="password" placeholder="Пароль (от 6 символов)" autocomplete="current-password"><div class="row"><button class="btn" style="flex:1" onclick="auth(0)">Войти</button><button class="btn s" style="flex:1" onclick="auth(1)">Регистрация</button></div><p style="text-align:center;font-size:13px;margin:0 0 6px"><a href="#" onclick="resetPw();return false" style="color:var(--ac)">Забыли пароль?</a></p><label class="mut" style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:4px"><input id="ag" type="checkbox" style="width:auto;margin-top:3px">Я прочитал(а) и принимаю <a href="#" onclick="event.preventDefault();V='rules';render()" style="color:var(--ac)">правила и политику конфиденциальности</a> (нужно для регистрации)</label></div>`;
@@ -152,7 +153,7 @@ function renderMain(){const a=$('#app');
 
 async function auth(up){const email=$('#em').value.trim(),password=$('#pw').value;
  if(up&&!$('#ag').checked)return toast('Для регистрации нужно принять правила');
- const r=up?await sb.auth.signUp({email,password}):await sb.auth.signInWithPassword({email,password});
+ const r=up?await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}}):await sb.auth.signInWithPassword({email,password});
  if(r.error)return toast(r.error.message);if(up&&!r.data.session)toast('Проверьте почту и подтвердите адрес')}
 async function createP(o){const name=(o.name||'').trim();if(!name)return;
  const{data,error}=await sb.from('profiles').insert({account_id:U.id,kind:o.kind,name,emoji:o.emoji}).select().single();
@@ -356,7 +357,9 @@ function kindUpd(){const e=$('#kd');if(e)e.innerHTML=kindInner()}
 function kindSel(){return `<div id="kd">${kindInner()}</div>`}
 function profAv(p){const l=STORIES.filter(x=>x.profile_id===p.id);if(!l.length)return av(p,88);const seen=l.every(x=>SEEN.has(x.id));
  return `<span onclick="viewSt('${p.id}')" style="display:inline-block;border-radius:50%;padding:4px;border:3px solid ${seen?'var(--ln)':'var(--ac)'};cursor:pointer">${av(p,88)}</span>`}
-const VERSION='1.7 (улучшения)';
+const VERSION='1.9 (ссылка из письма)';
+let RENDERED=false;
+setTimeout(()=>{if(!RENDERED){console.error('Petsy: приложение не отрисовалось за 15 секунд (сервер не отвечает или проект Supabase на паузе)');$('#app').innerHTML='<div style="padding:60px 16px;text-align:center"><p>Не удаётся подключиться к серверу.</p><p style="color:#8a7a6c;font-size:13px">Проверьте интернет и повторите. Если вы владелец сайта: проверьте, не на паузе ли проект Supabase (supabase.com → Restore project) и открывается ли файл supabase.min.js.</p><button onclick="location.reload()" style="padding:10px 16px;border-radius:12px;border:0;background:#ff7a45;color:#fff;font-weight:600">Повторить</button></div>'}},15000);
 let MODN=0;
 async function refreshMod(){if(!MOD)return;const{count}=await sb.from('reports').select('id',{count:'exact',head:true});MODN=count||0;const e=$('#mb');if(e)e.textContent=MODN||''}
 let ADK='all',ACITY='';
